@@ -75,6 +75,23 @@ const LegalNotice = () => {
           </article>
         </div>
 
+        <section className="legal-notice-content" aria-labelledby="security-log-title">
+          <h2 id="security-log-title">Registro de seguridad</h2>
+          <p>
+            Para proteger el sitio y detectar usos indebidos, la aplicación
+            registra los accesos a la demo y las incidencias de seguridad, como
+            los intentos de acceso fallidos. Se guardan la fecha, la dirección
+            IP, la ruta solicitada y el identificador del navegador, y se
+            eliminan a los 30 días.
+          </p>
+          <p>
+            Estos datos permanecen en el servidor del proyecto: no se comparten
+            con terceros ni se utilizan para publicidad o para elaborar perfiles.
+            El servidor web conserva, además, sus propios registros técnicos de
+            acceso durante un periodo limitado.
+          </p>
+        </section>
+
         <section className="legal-notice-content" aria-labelledby="project-responsibility-title">
           <h2 id="project-responsibility-title">Finalidad y responsabilidad</h2>
           <p>
@@ -90,7 +107,7 @@ const LegalNotice = () => {
             indexación en buscadores. Aun así, cualquier persona que acceda al
             sitio debe tratarlo exclusivamente como una demostración académica.
           </p>
-          <p className="legal-notice-updated">Última actualización: julio de 2026.</p>
+          <p className="legal-notice-updated">Última actualización: diciembre de 2026.</p>
         </section>
 
         <Link to="/" className="legal-notice-back">
