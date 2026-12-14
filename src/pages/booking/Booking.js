@@ -25,6 +25,7 @@ const Booking = () => {
   const [user] = useContext(UserContext);
   const { reviews } = useGetReviews(id);
 
+  const experience = useExperience(id);
   const {
     idCategory,
     title,
@@ -38,17 +39,20 @@ const Booking = () => {
     totalPlaces,
     conditions,
     normatives,
-  } = useExperience(id);
+  } = experience;
+  // fetcher deja '' cuando la API responde con error; [] mientras carga
+  const notFound = experience === '';
+  const loadingExperience = !notFound && experience.id === undefined;
 
   const url = `https://www.google.es/maps/@${coords},19z`.replace(/ +/g, '');
 
   const [places, setPlaces] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [pay, setPay] = useState(null);
+  // Se guarda en la sesión para no perderlo al pasar por el acceso demo
+  const [pay, setPay] = useState(() => sessionStorage.getItem('payMethod') || '');
   const [avgRatin, setAvgRatin] = useState(0);
   const [popUp, setPopUp] = useState(false);
-  const [disable, setDisable] = useState(true);
   const [storage, setStorage] = useState({
     selectDate:
       JSON.parse(sessionStorage.getItem('selectDate')) ||
@@ -66,8 +70,16 @@ const Booking = () => {
   const experiencePhoto = photo || 'NA.png';
   const isPlaceholderPhoto = !photo;
 
+  const getBookingHint = () => {
+    if (soldOut) return 'No quedan plazas para esta fecha.';
+    if (Number(numTickets) < 1) return 'Indica cuántos tickets quieres.';
+    if (Number(numTickets) > maxFreePlaces) return 'No hay plazas suficientes para esta fecha.';
+    if (!pay) return 'Elige un método de pago para continuar.';
+    return '';
+  };
+  const bookingHint = getBookingHint();
+
   useEffect(() => {
-    setDisable(true);
     const dateF = new DateObject(bookingDate).format();
     fetcher(
       setPlaces,
@@ -89,6 +101,10 @@ const Booking = () => {
   useEffect(() => {
     sessionStorage.setItem('nTickets', JSON.stringify(numTickets));
   }, [numTickets, setNumTickets]);
+
+  useEffect(() => {
+    sessionStorage.setItem('payMethod', pay);
+  }, [pay]);
 
   useEffect(() => {
     maxFreePlaces < 1 ? setSoldOut(true) : setSoldOut(false);
@@ -138,7 +154,6 @@ const Booking = () => {
     });
 
     setPopUp(false);
-    setDisable(true);
     toast.success('Reserva demo creada para esta sesión. No se ha realizado ningún cargo.');
     navigate('/profile');
   };
@@ -172,9 +187,21 @@ const Booking = () => {
     window.scrollTo(0, 0);
   }, []);
 
+  if (notFound) {
+    return (
+      <div className="wrap-content booking-page">
+        <h2>Esta experiencia no está disponible</h2>
+        <p>Puede que ya no exista o que el enlace no sea correcto.</p>
+        <button type="button" className="generalButton" onClick={() => navigate('/')}>
+          Ver otras experiencias
+        </button>
+      </div>
+    );
+  }
+
   return (
     <>
-      {loading ? (
+      {loading || loadingExperience ? (
         <h1 className="spinner-container">Cargando...</h1>
       ) : (
         <div className="wrap-content booking-page">
@@ -312,16 +339,13 @@ const Booking = () => {
                 </div>
                 <div className="pay-method">
                   <p>Método de pago simulado</p>
-                  <div
-                    className="pay-option"
-                    onChange={(e) => {
-                      setPay(e.target.value);
-                      !soldOut &&
-                        maxFreePlaces >= numTickets &&
-                        setDisable(false);
-                    }}
-                  >
-                    <select className="booking-select">
+                  <div className="pay-option">
+                    <select
+                      className="booking-select"
+                      aria-label="Método de pago simulado"
+                      value={pay}
+                      onChange={(e) => setPay(e.target.value)}
+                    >
                       <option value=""> Seleccionar</option>
                       <option id="paypal" name="payMethod" value="paypal">
                         Simulación de Paypal
@@ -348,9 +372,10 @@ const Booking = () => {
                   </div>
                   <button
                     className={
-                      disable ? 'generalButton-disabled' : 'generalButton'
+                      bookingHint ? 'generalButton-disabled' : 'generalButton'
                     }
-                    disabled={disable}
+                    disabled={Boolean(bookingHint)}
+                    aria-describedby="booking-hint"
                     onClick={(e) => {
                       e.preventDefault();
                       handlePopUp();
@@ -358,6 +383,9 @@ const Booking = () => {
                   >
                     Simular reserva
                   </button>
+                  <small id="booking-hint" className="booking-demo-hint" aria-live="polite">
+                    {bookingHint}
+                  </small>
                 </div>
               </form>
             </div>
@@ -379,7 +407,7 @@ const Booking = () => {
             {avgRatin !== 0 ? (
               <Reviews id={id} reviews={reviews} />
             ) : (
-              <h2 id="ex-sim">Experiencia sin valoraraciones</h2>
+              <h2 id="ex-sim">Experiencia sin valoraciones</h2>
             )}
           </div>
           <h2 id="map-title">¿Cómo llegar?</h2>

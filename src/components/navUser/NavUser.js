@@ -25,6 +25,7 @@ const NavUser = ({ setUserMenu, usuario }) => {
     setToken("");
     sessionStorage.removeItem("selectDate");
     sessionStorage.removeItem("nTickets");
+    sessionStorage.removeItem("payMethod");
     navigate("/");
     window.location.reload(false);
   };

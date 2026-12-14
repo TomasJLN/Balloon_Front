@@ -33,6 +33,7 @@ const PopUpBooking = ({ bookingInfo, setPopUp, handleNewBooking }) => {
               handleNewBooking();
               sessionStorage.removeItem("selectDate");
               sessionStorage.removeItem("nTickets");
+              sessionStorage.removeItem("payMethod");
             }}
             className="generalButton"
           >
