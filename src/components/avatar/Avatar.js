@@ -7,14 +7,11 @@ export const Avatar = ({ usuario, setUserMenu }) => {
     setUserMenu((m) => !m);
   };
 
-  let imagenAvatar = `NA.png`;
-  usuario.avatar ? (imagenAvatar = usuario.avatar) : (imagenAvatar = `NA.png`);
-
   return (
     <div onClick={handleClick}>
-      {usuario.email ? (
+      {usuario.avatar ? (
         <img
-          src={`${import.meta.env.VITE_BACKEND_URL}/uploads/${imagenAvatar}`}
+          src={`${import.meta.env.VITE_BACKEND_URL}/uploads/${usuario.avatar}`}
           alt={usuario.name}
           className="user-avatar"
         />
